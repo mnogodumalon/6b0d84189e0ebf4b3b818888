@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "pages": [
+    {
+      "slug": "termin-abstimmen",
+      "component": "designed/TerminAbstimmen",
+      "title": "Termin abstimmen",
+      "endpoints": [
+        {
+          "entity": "treffen",
+          "op": "list",
+          "fields": [
+            "titel",
+            "beschreibung",
+            "ort",
+            "organisator_vorname",
+            "organisator_nachname"
+          ],
+          "scope": "r.v_status == 'offen'",
+          "scope_description": "Status ist „Offen“"
+        },
+        {
+          "entity": "terminvorschlaege",
+          "op": "list",
+          "fields": [
+            "termin",
+            "anmerkung",
+            "treffen"
+          ]
+        },
+        {
+          "entity": "antworten",
+          "op": "create",
+          "fields": [
+            "treffen",
+            "terminvorschlag",
+            "teilnehmer_vorname",
+            "teilnehmer_nachname",
+            "verfuegbarkeit",
+            "kommentar"
+          ]
+        }
+      ],
+      "link_param": {
+        "name": "treffen",
+        "entity": "treffen",
+        "label_field": "titel"
+      },
+      "door_per_record": true
+    }
+  ]
+}
