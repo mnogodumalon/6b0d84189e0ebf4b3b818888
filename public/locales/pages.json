@@ -1,0 +1,30 @@
+{
+  "pages": {
+    "en": {
+      "Alles festgelegt — zuletzt: {0}.": "All set — last: {0}.",
+      "Antworten": "Responses",
+      "Bearbeiten": "Edit",
+      "Beste Wahl": "Best choice",
+      "Festgelegt": "Set",
+      "Festgelegt:": "Set:",
+      "Festgelegte Treffen": "Scheduled meetings",
+      "Festlegen": "Set",
+      "Keine Treffen in dieser Ansicht.": "No meetings in this view.",
+      "Lege dein erstes Treffen an und schlage Termine vor.": "Create your first meeting and suggest dates.",
+      "Link ansehen": "View link",
+      "Neues Treffen": "New meeting",
+      "Nichts offen — alle Treffen sind festgelegt.": "Nothing open — all meetings are set.",
+      "Noch kein Termin festgelegt.": "No date set yet.",
+      "Noch keine Terminvorschläge.": "No date suggestions yet.",
+      "Noch niemand hat geantwortet — teile den Link oben.": "No one has responded yet — share the link above.",
+      "Offen": "Open",
+      "Offen: {0} — {1} warten auf deine Entscheidung.": "Open: {0} — {1} waiting for your decision.",
+      "Offene Treffen": "Open meetings",
+      "Summe": "Total",
+      "Teilnehmer": "Participants",
+      "Termin festlegen": "Set date",
+      "hat noch keine Antworten — verteile den Link zur Abstimmung.": "has no responses yet — share the link to vote."
+    }
+  },
+  "v": 1
+}

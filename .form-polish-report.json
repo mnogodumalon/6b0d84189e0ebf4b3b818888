@@ -1,0 +1,24 @@
+{
+  "entities": {
+    "Treffen": {
+      "placeholders_set": 6,
+      "defaults_keys": [
+        "status"
+      ],
+      "computed_keys": [],
+      "reason": "Keine Formeln, da das Treffen reine Stammdaten ohne numerische Felder oder Datumspaare enthält; Status startet als Offen."
+    },
+    "Terminvorschläge": {
+      "placeholders_set": 3,
+      "defaults_keys": [],
+      "computed_keys": [],
+      "reason": "Keine Formeln, da nur ein Datumsfeld und keine numerischen Felder vorhanden sind; der Terminvorschlag ist reine Stammdaten-Erfassung."
+    },
+    "Antworten": {
+      "placeholders_set": 5,
+      "defaults_keys": [],
+      "computed_keys": [],
+      "reason": "Keine Formeln, da die Antworten reine Zu- und Absagen ohne numerische Felder sind."
+    }
+  }
+}

@@ -1,0 +1,274 @@
+{
+  "version": 1,
+  "language": "de",
+  "understanding": {
+    "summary": "Du legst ein Treffen an und schlägst mehrere Termine vor. Teilnehmer öffnen eine öffentliche Seite ohne Anmeldung, wählen ihr offenes Treffen, tragen ihren Namen ein und antworten je Terminvorschlag mit Ja, Vielleicht oder Nein, auf Wunsch mit einem Kommentar. Du siehst in einer Tabelle, wer wann kann, und legst den Termin fest, danach ist das Treffen festgelegt.",
+    "outside_users": [
+      {
+        "who": "Teilnehmer",
+        "does": "wählen ein offenes Treffen, tragen ihren Namen ein und antworten je Terminvorschlag mit Ja, Vielleicht oder Nein, mit optionalem Kommentar"
+      }
+    ],
+    "roles": [
+      "Organisator (legt Treffen und Terminvorschläge an, legt den Termin fest)",
+      "Teilnehmer (antworten ohne Anmeldung)"
+    ],
+    "main_tasks": [
+      "Treffen mit mehreren Terminvorschlägen anlegen",
+      "Link zur Abstimmung verteilen",
+      "Antworten je Termin auswerten (wer kann wann)",
+      "Termin festlegen"
+    ],
+    "platform_roles": [
+      {
+        "persona": "Organisator",
+        "role": "datenverarbeitung",
+        "apps": [
+          "treffen",
+          "terminvorschlaege",
+          "antworten"
+        ]
+      }
+    ],
+    "wish_kind": "plain",
+    "wish_signals": []
+  },
+  "flows": [
+    {
+      "slug": "treffen-anlegen",
+      "label": {
+        "de": "Treffen mit Terminen anlegen",
+        "en": "Create meeting with proposed dates"
+      },
+      "description": "Der Organisator legt ein Treffen an und schlägt gleich mehrere Termine vor, über die abgestimmt wird.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "treffen",
+          "op": "create",
+          "when": "always",
+          "fields": {
+            "titel": "user",
+            "beschreibung": "user",
+            "ort": "user",
+            "organisator_vorname": "user",
+            "organisator_nachname": "user",
+            "status": "fixed:offen"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        },
+        {
+          "entity": "terminvorschlaege",
+          "op": "create",
+          "when": "always",
+          "fields": {
+            "treffen": "picked",
+            "termin": "user",
+            "anmerkung": "user"
+          },
+          "multiple": true,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `treffen-anlegen` — Treffen mit Terminen anlegen\nDer Organisator legt ein Treffen an und schlägt gleich mehrere Termine vor, über die abgestimmt wird.\n\n## Your hook — import it, never rebuild what it owns\n`import { useTreffenAnlegenFlow } from '@/lib/journey/flows/TreffenAnlegen';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick: treffen), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Titel, Beschreibung, Ort und Namen des Organisators erfassen\n2. Mehrere Terminvorschläge mit Datum und Uhrzeit und optionaler Anmerkung erfassen\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- creates `treffen`:\n    - `titel`: the user enters it (bind it through the layer: form.field/…)\n    - `beschreibung`: the user enters it (bind it through the layer: form.field/…)\n    - `ort`: the user enters it (bind it through the layer: form.field/…)\n    - `organisator_vorname`: the user enters it (bind it through the layer: form.field/…)\n    - `organisator_nachname`: the user enters it (bind it through the layer: form.field/…)\n    - `status`: fixed value `offen` — set it in the plan step's values, never ask\n- creates `terminvorschlaege` — SEVERAL per run: `flow.lists.terminvorschlaege` holds the entries (add/remove/edit), render the editor's fields inside `<ListEntries list={flow.lists.terminvorschlaege}>` on their own step; the plan creates one record per entry:\n    - `treffen`: from the record the user picks in this flow\n    - `termin`: the user enters it (bind it through the layer: form.field/…)\n    - `anmerkung`: the user enters it (bind it through the layer: form.field/…)\n\n## Narrow these picks (the plan has no filter for them — J-3)\n- `treffen` picks `treffen`, but the plan calls 'status' its status field: pass `where: { treffen: r => … }` to the hook so the step offers only the records that belong here (the open ones, the ones of the picked parent) — never every record of every state\n\n## Success page\n- shows: `treffen.titel`, `terminvorschlaege.termin`\n- next flows to offer: `termin-festlegen`\n\n## Never write these — another flow or a tool owns them\n- `treffen.festgelegter_termin` (owner: intent `termin-festlegen`)\n"
+    },
+    {
+      "slug": "termin-festlegen",
+      "label": {
+        "de": "Termin festlegen",
+        "en": "Fix the date"
+      },
+      "description": "Der Organisator wählt für ein offenes Treffen einen der Terminvorschläge, das Treffen wird festgelegt.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "treffen",
+          "op": "update",
+          "when": "always",
+          "fields": {
+            "festgelegter_termin": "picked",
+            "status": "fixed:festgelegt"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `termin-festlegen` — Termin festlegen\nDer Organisator wählt für ein offenes Treffen einen der Terminvorschläge, das Treffen wird festgelegt.\n\n## Your hook — import it, never rebuild what it owns\n`import { useTerminFestlegenFlow } from '@/lib/journey/flows/TerminFestlegen';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick: festgelegter_termin), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. This flow CHANGES a record of `treffen`: `{...flow.picks.treffen.select} {...flow.pick('treffen')}` picks it, the hook prefills the form with its current values and updates THAT record — never a create step, never a list from useDashboardData. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Offenes Treffen wählen\n2. Einen Terminvorschlag dieses Treffens wählen\n3. Termin festlegen\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- updates `treffen`:\n    - `festgelegter_termin`: from the record the user picks in this flow\n    - `status`: fixed value `festgelegt` — set it in the plan step's values, never ask\n\n## Reads\n- `treffen` columns titel, ort, organisator_nachname\n- `terminvorschlaege` columns termin, anmerkung\n\n## Success page\n- the success page offers the way back — `undo={flow.undo}` on <SuccessStep>: „Festlegung zurücknehmen“ sets status=offen, festgelegter_termin=\n- shows: `treffen.titel`, `treffen.festgelegter_termin`, `treffen.status`\n\n## Never write these — another flow or a tool owns them\n- `treffen.titel` (owner: intent `treffen-anlegen`)\n- `treffen.beschreibung` (owner: intent `treffen-anlegen`)\n- `treffen.ort` (owner: intent `treffen-anlegen`)\n- `treffen.organisator_vorname` (owner: intent `treffen-anlegen`)\n- `treffen.organisator_nachname` (owner: intent `treffen-anlegen`)\n- `terminvorschlaege.treffen` (owner: intent `treffen-anlegen`)\n- `terminvorschlaege.termin` (owner: intent `treffen-anlegen`)\n- `terminvorschlaege.anmerkung` (owner: intent `treffen-anlegen`)\n"
+    }
+  ],
+  "public_pages": [
+    {
+      "slug": "termin-abstimmen",
+      "purpose": "Teilnehmer öffnen den Link zu einem Treffen, sehen Titel, Ort und die vorgeschlagenen Termine, tragen ihren Namen ein und antworten je Terminvorschlag mit Ja, Vielleicht oder Nein, auf Wunsch mit einem Kommentar. Keine Anmeldung nötig.",
+      "designed": true,
+      "publish": true,
+      "lists": [
+        {
+          "entity": "treffen",
+          "columns": [
+            "titel",
+            "beschreibung",
+            "ort",
+            "organisator_vorname",
+            "organisator_nachname"
+          ],
+          "filter": {
+            "mode": "all",
+            "conditions": [
+              {
+                "field": "status",
+                "op": "eq",
+                "value": "offen"
+              }
+            ]
+          },
+          "max_records": null
+        },
+        {
+          "entity": "terminvorschlaege",
+          "columns": [
+            "termin",
+            "anmerkung",
+            "treffen"
+          ],
+          "filter": null,
+          "max_records": null
+        }
+      ],
+      "creates": [
+        {
+          "entity": "antworten",
+          "fields": {
+            "treffen": "picked",
+            "terminvorschlag": "picked",
+            "teilnehmer_vorname": "user",
+            "teilnehmer_nachname": "user",
+            "verfuegbarkeit": "user",
+            "kommentar": "user"
+          },
+          "fixed": {}
+        }
+      ],
+      "visitor_fields": [],
+      "page_sets": [],
+      "record_key": {},
+      "editable": {},
+      "edit_own": false,
+      "link_param": {
+        "name": "treffen",
+        "entity": "treffen",
+        "label_field": "titel"
+      },
+      "door_per_record": {
+        "entity": "treffen",
+        "param": "tor",
+        "link_param": "treffen",
+        "refs": {
+          "terminvorschlaege": "treffen",
+          "antworten": "treffen"
+        }
+      },
+      "vote": null,
+      "entry": {
+        "entity": "antworten",
+        "fields": [
+          {
+            "key": "teilnehmer_vorname",
+            "required": true
+          },
+          {
+            "key": "teilnehmer_nachname",
+            "required": true
+          },
+          {
+            "key": "verfuegbarkeit",
+            "required": true
+          },
+          {
+            "key": "kommentar",
+            "required": false
+          }
+        ],
+        "linkRef": {
+          "field": "treffen",
+          "preset": true
+        },
+        "shownRef": "terminvorschlag",
+        "subject": {
+          "entity": "terminvorschlaege",
+          "parentRef": "treffen",
+          "mode": "all",
+          "conditions": [],
+          "maxRecords": null,
+          "title": "termin",
+          "body": [
+            "anmerkung"
+          ],
+          "scopedByDoor": true
+        },
+        "keyField": null,
+        "deviceFields": [],
+        "entries": null,
+        "reads": {
+          "terminvorschlaege": [
+            "treffen"
+          ]
+        }
+      },
+      "brief": "# Public page `termin-abstimmen`\nTeilnehmer öffnen den Link zu einem Treffen, sehen Titel, Ort und die vorgeschlagenen Termine, tragen ihren Namen ein und antworten je Terminvorschlag mit Ja, Vielleicht oder Nein, auf Wunsch mit einem Kommentar. Keine Anmeldung nötig.\n\n## Lists (declare exactly these in the surface)\n- `treffen`: columns `titel`, `beschreibung`, `ort`, `organisator_vorname`, `organisator_nachname`, filter {\"mode\": \"all\", \"conditions\": [{\"field\": \"status\", \"op\": \"eq\", \"value\": \"offen\"}]}\n- `terminvorschlaege`: columns `termin`, `anmerkung`, `treffen`\n\n## Creates (declare exactly these in the surface)\n- `antworten`: visitor fields `treffen`, `terminvorschlag`, `teilnehmer_vorname`, `teilnehmer_nachname`, `verfuegbarkeit`, `kommentar`\n\n## Only the linked record's children\n- `terminvorschlaege`: keep ONLY the rows whose reference to `treffen` is the id from `?treffen=` (`fieldRef(r, '<its reference field>') === linkedId`, the field is in the list's columns) — never `records[0]` of all (EF-27: the first ACTIVE interaction app-wide was another event's). The send-time check compares the same: the pointer AND the linked record.\n\n## A pair of doors per linked record (door_per_record, EF-51)\n- Every `treffen` record has its OWN read door and write door; the link the owner hands out is `#/public/termin-abstimmen?treffen=<id>&tor=<read>.<write>`, and the client swaps the doors in by itself (`loadPublicPagesConfig('termin-abstimmen')` reads the address). Declare `\"door_per_record\": true` next to `link_param` in the surface. Nothing else changes in how you read and write.\n- The read door answers ONLY this record's children (`terminvorschlaege`, `antworten`) and the linked `treffen` record itself — a client-side narrowing by the reference is harmless but not needed.\n- The write door PRESETS the reference to the `treffen` on every create: never put that field into a form, `values` or `link` (the platform answers 400 for a client that sends it); the layer drops it from the payload.\n- A link whose doors are gone (closed and renewed, deleted) answers 404: say „Dieser Link ist nicht mehr gültig. Bitte den aktuellen Link oder QR-Code verwenden.“ — never the empty state. When the `treffen` is closed, the write door is off: the page shows the result view (your status check) and sends nothing.\n- The doors' ids live in the link alone (`tor=`): never a field, never text on the page.\n\n## Link parameter (declare exactly this in the surface)\n- `link_param: { name: 'treffen', entity: 'treffen', label_field: 'titel' }` — the page opens as `#/public/termin-abstimmen?treffen=<id>` and reads THAT `treffen` record from its list endpoint; without the parameter it shows a short notice (never a list to pick from — the owner hands out one link per record).\n\n## Availability — mechanical, write nothing for it\nA picker (`useRecordSearch`) never offers a record another record already takes (a booked slot) — the layer leaves it out. To SHOW booked periods, call `useOccupancy(port, '<entity>')` and hand `blocked` to AvailabilityRangePicker; the integration gives the page exactly that read (dates or the reference, never who booked). Never declare a list of bookings with names or contacts to work availability out yourself.\n\nPublish: never from here — every page starts as a draft; the owner publishes it under Verwaltung → Öffentliche Seiten after the build (the plan wishes it published)\n"
+    }
+  ],
+  "tools": [
+    {
+      "id": "doppelte-antwort-entfernen",
+      "purpose": "Läuft beim Anlegen einer Antwort. Gibt es schon eine frühere Antwort mit gleichem Treffen, Terminvorschlag, Vor- und Nachname, gleicher Verfügbarkeit und gleichem Kommentar, wird die neue gelöscht. Die frühere bleibt. Unterscheidet sich ein Wert, bleiben beide stehen."
+    }
+  ],
+  "covered_by_platform": [
+    {
+      "wish": "Ich sehe in einer Tabelle, wer wann kann",
+      "feature": "list_page"
+    },
+    {
+      "wish": "Antworten je Treffen zählen (Ja, Vielleicht, Nein)",
+      "feature": "distribution_view"
+    }
+  ],
+  "ownership": {
+    "treffen": {
+      "titel": "intent:treffen-anlegen",
+      "beschreibung": "intent:treffen-anlegen",
+      "ort": "intent:treffen-anlegen",
+      "organisator_vorname": "intent:treffen-anlegen",
+      "organisator_nachname": "intent:treffen-anlegen",
+      "status": "intent:termin-festlegen",
+      "festgelegter_termin": "intent:termin-festlegen"
+    },
+    "terminvorschlaege": {
+      "treffen": "intent:treffen-anlegen",
+      "termin": "intent:treffen-anlegen",
+      "anmerkung": "intent:treffen-anlegen"
+    }
+  },
+  "dashboard": {
+    "focus": [
+      "Offene Treffen mit Anzahl der Antworten",
+      "Übersicht je Treffen: Teilnehmer und ihre Antwort je Terminvorschlag (Ja, Vielleicht, Nein) als Tabelle",
+      "Link zur öffentlichen Abstimmungsseite zum Weitergeben",
+      "Festgelegte Treffen mit gewähltem Termin"
+    ],
+    "hints": [
+      "Das Festlegen des Termins setzt den Status auf Festgelegt",
+      "Treffen im Status Offen zuerst zeigen"
+    ],
+    "views": [],
+    "writes": [],
+    "wishes": []
+  }
+}
